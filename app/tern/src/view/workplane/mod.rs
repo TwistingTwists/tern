@@ -1817,12 +1817,14 @@ mod tests {
 			r#"
 			tern.command({id = "setup", title = "Setup", run = function(cx)
 				local pane = cx.session:focused()
-				assert(not cx.layout:label_sheet(pane, "Rejected", nil, "unknown"))
-				assert(cx.layout:label_sheet(pane, "Main", nil, "branch"))
+				assert(not cx.layout:label_sheet(pane, {title = "Rejected", command = "unknown"}))
+				assert(cx.layout:label_sheet(pane, {command = "branch"}))
+				assert(cx.layout:label_sheet(pane, {title = "Main"}))
 			end})
 			heard = {}
 			tern.command({id = "branch", title = "Pick a turn", run = function(cx)
 				table.insert(heard, tostring(cx.session:focused()))
+				assert(cx.layout:label_sheet(cx.session:focused(), {command = false}))
 			end})
 			"#,
 		);
@@ -1851,6 +1853,9 @@ mod tests {
 		assert!(app.ui.click(row));
 		app.drain_deferred();
 		assert_eq!(crate::plugins::plugin_strings(&app, "heard"), [source.to_string()]);
+		let sheet = app.session.tab().unwrap().sheet(source).unwrap();
+		assert_eq!(sheet.title.as_deref(), Some("Main"));
+		assert!(sheet.action.is_none());
 	}
 
 	/// A lens over a 1000×600 surface at (3, 5) on the stage, its corners

@@ -702,11 +702,18 @@ fn open_pane_menu(
 		}));
 		items.push(MenuItem::separator());
 	}
+	// A SQLite block: write, revert and undo while they apply, then its
+	// Database submenu.
 	items.extend(super::sqlite::pane_items(app, id));
+	// A notebook block: its cell, run and kernel actions first.
 	items.extend(super::notebook::pane_items(app, id));
+	// A board block: the selected card's actions and the views first.
 	items.extend(super::board::pane_items(app, id));
+	// A canvas block: its exports.
 	items.extend(super::canvas::pane_items(app, id));
+	// A screen block: fit or actual size, control or view only, reconnect.
 	items.extend(super::screen::pane_items(app, id));
+	// A browser block: its page's Web Inspector.
 	if page {
 		items.push(item(Command::InspectPage));
 		items.push(MenuItem::separator());

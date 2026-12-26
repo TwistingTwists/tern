@@ -248,10 +248,22 @@ impl Sheet {
 	/// for the tree.
 	pub fn map_ids(&mut self, f: impl Fn(u64) -> u64 + Copy) {
 		self.pane = f(self.pane);
+		self.parent = self.parent.map(f);
 		self.raised = f(self.raised);
 		for tile in &mut self.tiles {
 			tile.pane = f(tile.pane);
 		}
+	}
+}
+
+/// Disconnect children whose parent has left this plane.
+pub fn prune_parents(sheets: &mut [Sheet]) {
+	if !sheets.iter().any(|s| s.parent.is_some()) {
+		return;
+	}
+	let panes: stencil_hash::HashSet<_> = sheets.iter().map(|s| s.pane).collect();
+	for sheet in sheets {
+		sheet.parent = sheet.parent.filter(|id| panes.contains(id));
 	}
 }
 
